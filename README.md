@@ -98,7 +98,7 @@ Then point your MCP client at `http://localhost:8932/sse`.
 ### Browser automation tools
 | Tool | Description |
 |------|-------------|
-| `cypress_navigate` | Navigate to a URL |
+| `cypress_navigate` | Navigate to a URL (`headed: true\|false` to show or hide the window) |
 | `cypress_snapshot` | Get ARIA accessibility tree of the page |
 | `cypress_screenshot` | Take a screenshot (full page or element) |
 | `cypress_click` | Click an element by selector or text |

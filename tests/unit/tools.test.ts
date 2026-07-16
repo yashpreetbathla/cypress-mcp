@@ -61,6 +61,12 @@ describe("Tool definitions", () => {
     expect(tool.inputSchema.required).toContain("url");
   });
 
+  it("cypress_navigate exposes optional headed flag", () => {
+    const tool = allTools.find((t) => t.name === "cypress_navigate")!;
+    expect(tool.inputSchema.properties.headed).toBeDefined();
+    expect(tool.inputSchema.properties.headed.type).toBe("boolean");
+  });
+
   it("cypress_evaluate requires expression", () => {
     const tool = allTools.find((t) => t.name === "cypress_evaluate")!;
     expect(tool.inputSchema.required).toContain("expression");

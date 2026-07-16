@@ -27,6 +27,11 @@ export const browserToolDefinitions = [
           type: "number",
           description: "Navigation timeout in milliseconds. Default: 30000.",
         },
+        headed: {
+          type: "boolean",
+          description:
+            "Show the browser window (true) or run headless (false). Relaunches if the current mode differs. Default: server --headed flag, else headless.",
+        },
       },
       required: ["url"],
     },
@@ -174,7 +179,8 @@ export async function handleNavigate(
   args: Record<string, unknown>
 ): Promise<ToolResult> {
   try {
-    const page = await getPage();
+    const headed = typeof args.headed === "boolean" ? args.headed : undefined;
+    const page = await getPage(headed !== undefined ? { headed } : {});
     const url = args.url as string;
     const waitUntil =
       (args.waitUntil as "load" | "domcontentloaded" | "networkidle") ??
@@ -183,10 +189,16 @@ export async function handleNavigate(
 
     await page.goto(url, { waitUntil, timeout });
     const title = await page.title();
+    const mode =
+      headed === true ? "headed" : headed === false ? "headless" : undefined;
+    const modeLine = mode ? `\nBrowser mode: ${mode}` : "";
 
     return {
       content: [
-        { type: "text", text: `Navigated to: ${url}\nPage title: ${title}` },
+        {
+          type: "text",
+          text: `Navigated to: ${url}\nPage title: ${title}${modeLine}`,
+        },
       ],
     };
   } catch (err) {

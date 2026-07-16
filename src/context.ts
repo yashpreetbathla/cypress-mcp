@@ -8,6 +8,8 @@ import type { CypressMcpConfig } from "./types.js";
 let browser: Browser | null = null;
 let context: BrowserContext | null = null;
 let page: Page | null = null;
+/** Headless flag used for the currently launched browser process. */
+let launchedHeadless: boolean | null = null;
 
 let currentConfig: CypressMcpConfig = {};
 
@@ -15,9 +17,20 @@ export function setConfig(config: CypressMcpConfig): void {
   currentConfig = config;
 }
 
-async function launchBrowser(): Promise<Browser> {
+export function getHeadless(): boolean {
+  return currentConfig.headless ?? true;
+}
+
+/**
+ * Updates the default headless setting. Does not relaunch an open browser;
+ * pass headed to getPage / navigate to apply immediately.
+ */
+export function setHeadless(headless: boolean): void {
+  currentConfig = { ...currentConfig, headless };
+}
+
+async function launchBrowser(headless: boolean): Promise<Browser> {
   const browserType = currentConfig.browser ?? "chromium";
-  const headless = currentConfig.headless ?? true;
 
   switch (browserType) {
     case "firefox":
@@ -29,13 +42,36 @@ async function launchBrowser(): Promise<Browser> {
   }
 }
 
-export async function getPage(): Promise<Page> {
+export interface GetPageOptions {
+  /** When set, relaunch if the open browser uses a different headless mode. */
+  headed?: boolean;
+}
+
+export async function getPage(options: GetPageOptions = {}): Promise<Page> {
+  const wantHeadless =
+    options.headed !== undefined ? !options.headed : getHeadless();
+
+  if (options.headed !== undefined) {
+    setHeadless(wantHeadless);
+  }
+
+  const needsRelaunch =
+    browser !== null &&
+    browser.isConnected() &&
+    launchedHeadless !== null &&
+    launchedHeadless !== wantHeadless;
+
+  if (needsRelaunch) {
+    await closeBrowser();
+  }
+
   if (page && !page.isClosed()) {
     return page;
   }
 
   if (!browser || !browser.isConnected()) {
-    browser = await launchBrowser();
+    browser = await launchBrowser(wantHeadless);
+    launchedHeadless = wantHeadless;
   }
 
   if (!context) {
@@ -64,6 +100,7 @@ export async function closeBrowser(): Promise<void> {
     page = null;
     context = null;
     browser = null;
+    launchedHeadless = null;
   }
 }
 
