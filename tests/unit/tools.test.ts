@@ -24,6 +24,7 @@ const EXPECTED_TOOLS = [
   "cypress_get_url",
   "cypress_wait_for",
   "cypress_close_browser",
+  "cypress_console",
 ];
 
 describe("Tool definitions", () => {

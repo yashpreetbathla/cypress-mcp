@@ -107,6 +107,7 @@ Then point your MCP client at `http://localhost:8932/sse`.
 | `cypress_get_url` | Get the current URL |
 | `cypress_wait_for` | Wait for an element or text to appear |
 | `cypress_close_browser` | Close the automation browser |
+| `cypress_console` | Return page console messages (since last navigation or full session) |
 
 ---
 

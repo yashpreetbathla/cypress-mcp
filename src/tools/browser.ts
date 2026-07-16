@@ -3,7 +3,8 @@
  * These operate on an independent browser instance managed by cypress-mcp,
  * separate from the Cypress test runner browser.
  */
-import { getPage, closeBrowser, getBrowserStatus } from "../context.js";
+import { getPage, closeBrowser, getBrowserStatus, clearNavigationConsoleMessages, getConsoleMessages } from "../context.js";
+import type { ConsoleLevel } from "../context.js";
 import type { ToolResult } from "../types.js";
 
 export const browserToolDefinitions = [
@@ -168,6 +169,27 @@ export const browserToolDefinitions = [
       properties: {},
     },
   },
+  {
+    name: "cypress_console",
+    description:
+      "Return console messages from the automation browser. By default returns messages since the last navigation; set all=true for the full session.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        level: {
+          type: "string",
+          enum: ["error", "warning", "info", "debug"],
+          description:
+            "Minimum severity to include (each level includes more severe levels). Default: info.",
+        },
+        all: {
+          type: "boolean",
+          description:
+            "Return all console messages since the browser session started. Default: false (since last navigation).",
+        },
+      },
+    },
+  },
 ];
 
 export async function handleNavigate(
@@ -181,6 +203,7 @@ export async function handleNavigate(
       "load";
     const timeout = (args.timeout as number) ?? 30000;
 
+    clearNavigationConsoleMessages();
     await page.goto(url, { waitUntil, timeout });
     const title = await page.title();
 
@@ -410,4 +433,39 @@ export async function handleWaitFor(
 export async function handleCloseBrowser(): Promise<ToolResult> {
   await closeBrowser();
   return { content: [{ type: "text", text: "Browser closed." }] };
+}
+
+export async function handleConsole(
+  args: Record<string, unknown>
+): Promise<ToolResult> {
+  const level = (args.level as ConsoleLevel | undefined) ?? "info";
+  const all = args.all === true;
+  const messages = getConsoleMessages({ level, all });
+
+  if (messages.length === 0) {
+    return {
+      content: [
+        {
+          type: "text",
+          text: all
+            ? "No console messages in this session."
+            : "No console messages since the last navigation.",
+        },
+      ],
+    };
+  }
+
+  const lines = messages.map((m) => {
+    const loc = m.location ? ` @ ${m.location}` : "";
+    return `[${m.type.toUpperCase()}] ${m.text}${loc}`;
+  });
+
+  return {
+    content: [
+      {
+        type: "text",
+        text: `Total messages: ${messages.length}\n\n${lines.join("\n")}`,
+      },
+    ],
+  };
 }
