@@ -3,6 +3,8 @@ export interface CypressMcpConfig {
   projectPath?: string;
   /** Browser to use for automation tools (not Cypress tests). Default: chromium */
   browser?: "chromium" | "firefox" | "webkit";
+  /** System browser binary for automation tools. When unset, Playwright's downloaded browser is used. */
+  executablePath?: string;
   /** Run browser headless. Default: true */
   headless?: boolean;
   /** HTTP port for SSE transport. If set, starts HTTP server instead of stdio. */

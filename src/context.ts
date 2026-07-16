@@ -18,14 +18,20 @@ export function setConfig(config: CypressMcpConfig): void {
 async function launchBrowser(): Promise<Browser> {
   const browserType = currentConfig.browser ?? "chromium";
   const headless = currentConfig.headless ?? true;
+  const launchOptions = {
+    headless,
+    ...(currentConfig.executablePath
+      ? { executablePath: currentConfig.executablePath }
+      : {}),
+  };
 
   switch (browserType) {
     case "firefox":
-      return firefox.launch({ headless });
+      return firefox.launch(launchOptions);
     case "webkit":
-      return webkit.launch({ headless });
+      return webkit.launch(launchOptions);
     default:
-      return chromium.launch({ headless });
+      return chromium.launch(launchOptions);
   }
 }
 

@@ -152,12 +152,19 @@ Duration: 3.21s
 ```
 cypress-mcp [options]
 
-  --project <path>    Cypress project root (default: current directory)
-  --port <number>     Start HTTP/SSE server instead of stdio
-  --browser <name>    Browser for automation: chromium | firefox | webkit (default: chromium)
-  --headed            Show the automation browser window
-  --help              Show help
-  --version           Show version
+  --project <path>           Cypress project root (default: current directory)
+  --port <number>            Start HTTP/SSE server instead of stdio
+  --browser <name>           Browser for automation: chromium | firefox | webkit (default: chromium)
+  --executable-path <path>   System browser binary (optional; else Playwright download)
+  --headed                   Show the automation browser window
+  --help                     Show help
+  --version                  Show version
+```
+
+Example (system Chromium):
+
+```bash
+cypress-mcp --project /path/to/your/app --executable-path /usr/bin/chromium
 ```
 
 ---
